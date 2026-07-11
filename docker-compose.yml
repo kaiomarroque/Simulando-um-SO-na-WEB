@@ -1,0 +1,46 @@
+services:
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: sistema_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    volumes:
+      - ./backend:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    
+    # NOVO: fala para o Laravel onde está o banco
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db          # "db" é o nome do serviço acima — o Docker resolve isso
+      DB_PORT: 5432
+      DB_DATABASE: sistema_db
+      DB_USERNAME: user
+      DB_PASSWORD: password
+
+    # NOVO: comando para iniciar o servidor Laravel
+    command: >
+      sh -c "composer install &&
+         cp .env.example .env &&
+         sed -i 's/DB_CONNECTION=sqlite/DB_CONNECTION=pgsql/' .env &&
+         sed -i 's/# DB_HOST=127.0.0.1/DB_HOST=db/' .env &&
+         sed -i 's/# DB_PORT=3306/DB_PORT=5432/' .env &&
+         sed -i 's/# DB_DATABASE=laravel/DB_DATABASE=sistema_db/' .env &&
+         sed -i 's/# DB_USERNAME=root/DB_USERNAME=user/' .env &&
+         sed -i 's/# DB_PASSWORD=/DB_PASSWORD=password/' .env &&
+         sed -i 's/APP_DEBUG=false/APP_DEBUG=true/' .env &&
+         sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env &&
+         sed -i 's/CACHE_STORE=database/CACHE_STORE=file/' .env &&
+         php artisan key:generate &&
+         php artisan config:clear &&
+         php artisan migrate --force &&
+         php artisan serve --host=0.0.0.0 --port=8000"
