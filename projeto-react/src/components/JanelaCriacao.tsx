@@ -13,6 +13,7 @@ export function JanelaCriacao({ fechar, diretorioAtual, aoCriar, arquivos }: Jan
     const [nome, setNome] = useState("");
     const [tipo, setTipo] = useState<'arquivo' | 'pasta'>("arquivo");
     const [salvando, setSalvando] = useState(false);
+    const [erro, setErro] = useState<string | null>(null);
 
     return (
         // Overlay para bloquear a tela e centralizar o modal
@@ -31,6 +32,10 @@ export function JanelaCriacao({ fechar, diretorioAtual, aoCriar, arquivos }: Jan
                     onChange={(e) => setNome(e.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white placeholder:text-white/20 outline-none focus:border-blue-500/50 transition-all"
                 />
+
+                {erro && (
+                    <p className="text-red-400 text-xs mt-1">⚠️ {erro}</p>
+                )}
 
                 {/* Select de Tipo */}
                 <select 
@@ -54,16 +59,19 @@ export function JanelaCriacao({ fechar, diretorioAtual, aoCriar, arquivos }: Jan
                     <button 
                         disabled={salvando}
                         onClick={() => {
-                            if (!arquivos.some(arq => arq.nome === nome) && nome.trim() !== "") {
+                            if (!arquivos.some(arq => arq.nome === nome && arq.id_pai === (diretorioAtual.length > 0 ? diretorioAtual[diretorioAtual.length - 1] : null)) && nome.trim() !== "") {
                                 setSalvando(true);
                                 aoCriar({
                                     nome: nome,
                                     tipo: tipo,
                                     conteudo: "",
                                     id_pai: diretorioAtual.length > 0 ? diretorioAtual[diretorioAtual.length - 1] : null
+                                }).catch((erroApi) => {
+                                    const mensagem = erroApi.response?.data?.errors?.nome?.[0];
+                                    setErro(mensagem || "Erro ao criar. Tente novamente.");
                                 }).finally(() => setSalvando(false));
                             } else {
-                                alert("Já existe um item com esse nome ou o nome é inválido.");
+                                setErro("Nome inválido ou já existente.");
                             }
                         }}
                         className={`flex-1 py-2 rounded-lg text-white font-bold transition-all active:scale-95 ${

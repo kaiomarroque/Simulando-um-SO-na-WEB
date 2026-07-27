@@ -143,7 +143,7 @@ function App() {
                       setAbrindoCriacao(false);
                   })
                   .catch(erro => {
-                      console.error('Erro ao criar arquivo:', erro.response?.data);
+                      throw erro;
                   })
             }
             arquivos={arquivos}
