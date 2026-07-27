@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Arquivo;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ArquivoController extends Controller {
     public function index() {
@@ -13,20 +14,21 @@ class ArquivoController extends Controller {
     }
 
     public function store(Request $request) {
-        \Log::info('store chamado', $request->all());
-
         $request->validate([
-            'nome' => 'required|string|max:255',
+            'nome' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('arquivos')->where(function ($query) use ($request) {
+                    return $query->where('id_pai', $request->id_pai);
+                }),
+            ],
             'tipo' => 'required|in:arquivo,pasta',
             'conteudo' => 'nullable|string',
             'id_pai' => 'nullable|integer|exists:arquivos,id',
         ]);
 
-        \Log::info('validacao passou');
-
         $arquivo = Arquivo::create($request->all());
-
-        \Log::info('arquivo criado', $arquivo->toArray());
 
         return response()->json($arquivo, 201);
     }
@@ -39,7 +41,14 @@ class ArquivoController extends Controller {
 
     public function update (Request $request, $id) {
         $request->validate([
-            'nome' => 'sometimes|string|max:255',
+            'nome' => [
+                'sometimes',
+                'string',
+                'max:255',
+                Rule::unique('arquivos')->where(function ($query) use ($request) {
+                    return $query->where('id_pai', $request->id_pai);
+                })->ignore($id),
+            ],
             'tipo' => 'sometimes|in:arquivo,pasta',
             'conteudo' => 'nullable|string',
             'id_pai' => 'nullable|integer|exists:arquivos,id',
