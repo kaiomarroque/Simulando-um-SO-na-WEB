@@ -136,16 +136,19 @@ function App() {
         <JanelaCriacao 
             fechar={() => setAbrindoCriacao(false)}
             diretorioAtual={diretorioAtual}
-            aoCriar={(novoItem) => 
+            aoCriar={(novoItem) => {
+              const itemTemporario = { ...novoItem, id: -Date.now() } as ItemArquivamento;
+              setArquivos(prev => [...prev, itemTemporario]);
+              setAbrindoCriacao(false);
+
               api.post('/api/arquivos', novoItem)
                   .then(response => {
-                      setArquivos([...arquivos, response.data]);
-                      setAbrindoCriacao(false);
+                      setArquivos(prev => prev.map(arq => arq.id === itemTemporario.id ? response.data : arq));
                   })
-                  .catch(erro => {
-                      throw erro;
-                  })
-            }
+                  .catch(() => {
+                      setArquivos(prev => prev.filter(arq => arq.id !== itemTemporario.id));
+                  })                                  
+              }}
             arquivos={arquivos}
             />
       )}

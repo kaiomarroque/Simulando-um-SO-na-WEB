@@ -18,12 +18,20 @@ export function Explorador({ itens, abriEditor, diretorio, setDiretorio, setIten
   const arquivosNoDiretorio = itens.filter(arq => arq.id_pai === (diretorio.length > 0 ? diretorio[diretorio.length - 1] : null));
 
   const [menuContexto, setMenuContexto] = useState<{ id: number; x: number; y: number } | null>(null);
+  const [renomeando, setRenomeando] = useState<number | null>(null);
 
-  const deletarItem = (id: number) => 
+  const deletarItem = (id: number) => {
+    const itemRemovido = itens.find(item => item.id === id);
+
+    setItens(prev => prev.filter(item => item.id !== id));
+
     api.delete(`/api/arquivos/${id}`)
-        .then(() => {
-            setItens(prev => prev.filter(item => item.id !== id))
+        .catch(() => {
+            if (itemRemovido) {
+                setItens(prev => [...prev, itemRemovido]);
+            }
         })
+  };
 
   useEffect(() => {
     const fecharMenu = () => setMenuContexto(null);
@@ -47,8 +55,6 @@ export function Explorador({ itens, abriEditor, diretorio, setDiretorio, setIten
 
           onContextMenu={(e) => {
                 e.preventDefault();
-                console.log("Clicou com o botão direito em:", item.nome);
-                // DICA: Aqui você chamaria uma função como `setMenuContexto({ id: item.id, x: e.clientX, y: e.clientY })`
                 setMenuContexto({ id: item.id, x: e.clientX, y: e.clientY });
 
             }}
@@ -58,7 +64,34 @@ export function Explorador({ itens, abriEditor, diretorio, setDiretorio, setIten
             {item.tipo === 'pasta' ? '📁' : '📄'}
           </span>
           <span className="text-[11px] text-center font-medium truncate w-full px-1">
-            {item.nome}
+            {renomeando === item.id
+              ? <input 
+                  className="bg-transparent text-center outline-none w-full text-[11px]"
+                  autoFocus 
+                  defaultValue={item.nome}
+                  onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                          const nomeAntigo = item.nome;
+                          const novoNome = e.currentTarget.value.trim();
+                          setItens(prev => prev.map( arq => arq.id === item.id ? {...arq, nome: novoNome} : arq));
+
+                          api.put("/api/arquivos/" + renomeando, { nome: novoNome })
+                          .then(() => {
+                            setRenomeando(null);
+                          })
+                          .catch((erro) => {
+                            if (renomeando !== null) {
+                              setItens(prev => prev.map(arg => arg.id === item.id ? {...arg, nome: nomeAntigo} : arg));
+                            }
+
+                            console.error("Erro ao renomear:", erro.response?.data);
+                          })
+                      }
+                      if (e.key === 'Escape') setRenomeando(null);
+                  }}
+                />
+              : <span>{item.nome}</span>
+            }
           </span>
         </div>
       ))}
@@ -70,12 +103,20 @@ export function Explorador({ itens, abriEditor, diretorio, setDiretorio, setIten
           >
             <button 
               onClick={() => {
-                deletarItem(menuContexto.id).finally(() => setMenuContexto(null)); 
+                deletarItem(menuContexto.id)
+                setMenuContexto(null)
                 console.log("Deletando item:", menuContexto.id);
               }}
               className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-white/10 transition-colors"
             >
               Excluir
+            </button>
+            <button onClick={() => {
+                setRenomeando(menuContexto.id);
+                setMenuContexto(null);
+            }}
+            className="w-full text-left px-4 py-2 text-sm text-white hover:bg-white/10 transition-colors">
+                Renomear
             </button>
           </div>
         )}
