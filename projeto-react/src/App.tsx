@@ -87,17 +87,40 @@ function App() {
       {janelasAbertas.map((id) => (
         <div key={id}>
           {id === 'sobre' && (
-            // MUDANÇA: Removido o 'voltar' aqui. O Sobre não precisa de navegação.
             <Janela titulo="Sobre Mim" janelas={() => janelaFrente('sobre')} isAtiva={janelaAtiva === 'sobre'} fechar={() => fecharJanela('sobre')} minimizar={() => setMinimizar('sobre')} isMinimizada={janelasMinimizadas.includes('sobre')}>
-              <p className="text-lg">Olá! Eu sou o Kaio, desenvolvedor Full Stack...</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'rgba(59,130,246,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 500, fontSize: 18, color: 'var(--text-accent)', flexShrink: 0 }}>KM</div>
+                  <div>
+                    <p style={{ fontSize: 17, fontWeight: 500, margin: 0 }}>Kaio Marroque</p>
+                    <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '4px 0 0' }}>Desenvolvedor Full Stack em formação · IFES</p>
+                  </div>
+                </div>
+
+                <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.7, borderLeft: '2px solid #3b82f6', paddingLeft: 12 }}>
+                  Comecei querendo ser físico, mas a programação me encontrou no meio do caminho. Troquei de curso, aprendi do zero e hoje trabalho no desenvolvimento de um sistema real para o Tribunal de Justiça do ES. Este projeto é a prova do que construí sozinho.
+                </p>
+
+                <div style={{ borderTop: '0.5px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
+                  <p style={{ fontSize: 12, fontWeight: 500, color: 'rgba(255,255,255,0.4)', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Tecnologias</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {['React', 'TypeScript', 'Laravel', 'Spring Boot', 'Angular', 'PostgreSQL', 'Docker', 'Java', 'Python'].map(tech => (
+                      <span key={tech} style={{ fontSize: 12, padding: '4px 10px', borderRadius: 6, background: 'rgba(59,130,246,0.1)', color: '#60a5fa', border: '0.5px solid rgba(59,130,246,0.3)' }}>{tech}</span>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ borderTop: '0.5px solid rgba(255,255,255,0.1)', paddingTop: '1rem', display: 'flex', gap: 12 }}>
+                  <a href="https://github.com/kaiomarroque" target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.6)', textDecoration: 'none', padding: '6px 12px', border: '0.5px solid rgba(255,255,255,0.2)', borderRadius: 6 }}>GitHub</a>
+                  <a href="https://www.linkedin.com/in/kaio-marroque-b8b27924a/" target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.6)', textDecoration: 'none', padding: '6px 12px', border: '0.5px solid rgba(255,255,255,0.2)', borderRadius: 6 }}>LinkedIn</a>
+                </div>
+              </div>
             </Janela>
           )}
 
           {id === 'projetos' && (
             <Janela 
                 titulo={diretorioAtual.length > 0 ? "Pasta: " + arquivos.find(arq => arq.id === diretorioAtual[diretorioAtual.length - 1])?.nome || "Projetos" : 'Meus projetos'}
-                // MUDANÇA: O voltar agora só existe se diretorioAtual.length > 0. 
-                // Se for undefined, o botão desaparece visualmente na Janela.
                 voltar={diretorioAtual.length > 0 ? () => setDiretorioAtual(prev => prev.slice(0, -1)) : undefined} 
                 janelas={() => janelaFrente('projetos')} 
                 isAtiva={janelaAtiva === 'projetos'} 
@@ -124,7 +147,6 @@ function App() {
           )}
 
           {id === 'terminal' && (
-            // MUDANÇA: Removido o 'voltar' do terminal, pois ele não deve navegar nas pastas de projetos.
             <Janela titulo="Terminal" janelas={() => janelaFrente('terminal')} isAtiva={janelaAtiva === 'terminal'} fechar={() => fecharJanela('terminal')} minimizar={() => setMinimizar('terminal')} isMinimizada={janelasMinimizadas.includes('terminal')}>
               <Terminal arquivos={arquivos} setArquivos={setArquivos} diretorio={diretorioAtual} setDiretorio={setDiretorioAtual}/>
             </Janela>
