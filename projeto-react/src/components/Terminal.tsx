@@ -113,6 +113,33 @@ export function Terminal({ arquivos, setArquivos, diretorio, setDiretorio }: Ter
             else {
                 novasLinhas.push("Erro: Informe o nome da pasta.");
             }
+        } else if (acao === "cat") {
+            const arquivoEncontrado = arquivos.find(arq => arq.tipo === "arquivo" && arq.nome.toLowerCase() === subtipo);
+            if (arquivoEncontrado) {
+                novasLinhas.push(arquivoEncontrado.conteudo || ("Arquivo vazio."));
+            } else {
+                novasLinhas.push(`Erro: O arquivo '${subtipo}' não existe.`);
+            }
+        } else if (acao === "mv") {
+            const arquivoEncontrado = arquivos.find(arq => arq.tipo === "arquivo" && arq.nome.toLowerCase() === subtipo?.toLowerCase());
+            const pastaEncontrada = arquivos.find(arq => arq.tipo === "pasta" && arq.nome.toLowerCase() === nome?.toLowerCase());
+
+            if (arquivoEncontrado ) {
+                if (pastaEncontrada){
+                    api.put("/api/arquivos/" + arquivoEncontrado.id, {id_pai: pastaEncontrada.id}).
+                    then(() => {
+                        setArquivos(prev => prev.map(arq => arq.id === arquivoEncontrado.id ? {...arq, id_pai: pastaEncontrada.id} : arq));
+                        setHistorico(prev => [...prev, `✅ '${subtipo}' movido para '${nome}' com sucesso!`]);
+                    })
+                    .catch(() => {
+                        novasLinhas.push(`Erro: Não foi possível mover '${subtipo}'.`);
+                    });
+                } else {
+                    novasLinhas.push("Erro: Pasta de destino não especificada.");
+                }
+            } else {
+                novasLinhas.push(`Erro: O arquivo ou pasta '${subtipo}' não existe.`);
+            }
         }
 
         setHistorico([...historico, ...novasLinhas]);
